@@ -37,10 +37,14 @@
     <!-- Enables scanning for @Cacheable annotation -->
     <cache:annotation-driven/>
 
-    <bean id="cacheManager" class="org.springframework.cache.ehcache.EhCacheCacheManager"
-        p:cacheManager-ref="ehcache"/>
-
-    <bean id="ehcache" class="org.springframework.cache.ehcache.EhCacheManagerFactoryBean"
-        p:configLocation="classpath:cache/ehcache.xml"/>
+    <!-- Caffeine replaces Ehcache 2 (removed in Spring 6): entries expire 60 s after being written -->
+    <bean id="cacheManager" class="org.springframework.cache.caffeine.CaffeineCacheManager">
+        <property name="cacheSpecification" value="expireAfterWrite=60s,maximumSize=100"/>
+        <property name="cacheNames">
+            <list>
+                <value>vets</value>
+            </list>
+        </property>
+    </bean>
 
 </beans>
