@@ -19,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.samples.petclinic.model.Vets;
 import org.springframework.samples.petclinic.service.ClinicService;
 import org.springframework.stereotype.Controller;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -51,16 +52,23 @@ public class VetController {
         return "vets/vetList";
     }
 
-    @GetMapping(value = { "/vets.json", "/vets.xml"})
-    public
-    @ResponseBody
-    Vets showResourcesVetList() {
+    // Spring 6 no longer infers the media type from the path extension, so each URL declares its own.
+    @GetMapping(value = "/vets.json", produces = MediaType.APPLICATION_JSON_VALUE)
+    public @ResponseBody Vets showResourcesVetListJson() {
+        return vetsResource();
+    }
+
+    @GetMapping(value = "/vets.xml", produces = MediaType.APPLICATION_XML_VALUE)
+    public @ResponseBody Vets showResourcesVetListXml() {
+        return vetsResource();
+    }
+
+    private Vets vetsResource() {
         // Here we are returning an object of type 'Vets' rather than a collection of Vet objects
         // so it is simpler for JSon/Object mapping
         Vets vets = new Vets();
         vets.getVetList().addAll(this.clinicService.findVets());
         return vets;
     }
-
 
 }
